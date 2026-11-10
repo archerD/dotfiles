@@ -128,7 +128,7 @@ in { # This is a reverse proxy, but meh.
       # Adds support for using porkbun certificates.
       package = pkgs.caddy.withPlugins {
         plugins = [ "github.com/caddy-dns/porkbun@v0.3.1" ];
-        hash = "sha256-YmKKk5sSOVtv3fwF3kLZtxGL8YpQmHLR59eOcFnhfUo=";
+        hash = "sha256-ayBJpLRQtQ7YmTLhMM63ECmvPcQwOPWe6VSCCotPbnA=";
       };
       environmentFile = config.archerd.proxy.porkbunEnvironmentFile;
       extraConfig = ''

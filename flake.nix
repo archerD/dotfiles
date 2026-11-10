@@ -72,7 +72,7 @@
         pkgs-unstable = import nixpkgs-unstable {
           # configure the unstable inputs...
           inherit system;
-          # config.allowUnfree = true;
+          config.allowUnfree = true;
         };
         pkgs-old = import nixpkgs-old {
           # configure the old (deprecated) inputs...

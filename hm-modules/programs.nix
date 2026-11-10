@@ -69,6 +69,7 @@
     #(writeShellScriptBin "cl"
     #  (builtins.readFile "${inputs.self}/scripts/cl.bash")
     #)
+    pkgs-unstable.vscode-fhs # TODO: workaround, remove at 26.11
   ] ++ lib.optionals config.archerd.targetGenericLinux [
     inputs.system-manager.packages.${system}.default
     nautilus
