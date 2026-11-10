@@ -9,6 +9,7 @@
     ./video-server.nix
     ./ai.nix
     ./binary-cache.nix
+    ./monitoring.nix
   ];
 
   options = {

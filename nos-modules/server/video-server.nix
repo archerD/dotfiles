@@ -1,4 +1,4 @@
-{...}:
+{pkgs-unstable, ...}:
 {
   services.plex = {
     enable = false;
@@ -7,6 +7,8 @@
     enable = true;
     openFirewall = true;
     # user = "archerd";
+    # TODO: remove after upgrading to NixOS 26.11
+    package = pkgs-unstable.jellyfin;
   };
   archerd.proxy.virtualHosts."Jellyfin" = {
     host.ts_subdomain = "jellyfin";
