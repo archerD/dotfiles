@@ -7,7 +7,8 @@ let
   hostname = config.archerd.server.host;
   pubDomain = "";
   tsDomain = "";
-  subdomainRE = "([[:alnum:]]+)([.][[:alnum:]]+)*";
+  subRE = "[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?";
+  subdomainRE = "(${subRE})([.]${subRE})*";
   matcher_type = with lib.types; attrTag {
     ts_subdomain = lib.mkOption {
       description = "The subdomain this lives at under the tailscale subdomain.";

@@ -51,6 +51,7 @@
     archerd.proxy.enable = true;
     archerd.proxy.public_ip = true;
     archerd.immich.public-proxy.enable = true;
+    archerd.immich.public-proxy.upload.enable = true;
 
     archerd.binary-cache.enable = true;
 
