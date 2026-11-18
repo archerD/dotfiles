@@ -124,4 +124,20 @@ rec {
       passthru.scriptName = "toggle-shuffle.js";
     };
   };
+  no-as-a-service = pkgs.buildNpmPackage {
+    pname = "naas";
+    patches = [
+      ./patches/naas-nix-compat.patch
+      ./patches/naas-patch-path.patch
+    ];
+    version = "1.0.0";
+    src = pkgs.fetchFromGitHub {
+      owner = "hotheadhacker";
+      repo = "no-as-a-service";
+      rev = "e6b4218394f3ab6c513caaf2ec2e3e88d03d124c";
+      hash = "sha256-cbb97gWa8aUZZpLoAT1tGoaDMjB7+4DN9Tr21pVp2A8=";
+    };
+    npmDepsHash = "sha256-SzXpjxfsZ9b38mIoaceAlAG+NliixW6Y52elgLUrsyQ=";
+    meta.mainProgram = "naas";
+  };
 }
