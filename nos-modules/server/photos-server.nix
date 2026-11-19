@@ -22,12 +22,11 @@
     archerd.proxy.virtualHosts = {
       "Immich Photo Sharing" = lib.mkIf config.archerd.immich.public-proxy.enable {
         host.pub_subdomain = "photos";
+        # intercept upload urls and send them to the upload container
+        extraConfig = ''
+          reverse_proxy /upload/* localhost:${toString config.services.immich-public-proxy.upload.port}
+          '';
         proxy_to.local_port = config.services.immich-public-proxy.port;
-      };
-      # Could also put this at /upload/ on Immich Photo Sharing, but lack infrastructure.
-      "Immich Photo Upload" = lib.mkIf config.archerd.immich.public-proxy.upload.enable {
-        host.pub_subdomain = "ipp-up";
-        proxy_to.local_port = config.services.immich-public-proxy.upload.port;
       };
       "Immich" = {
         host.ts_subdomain = "immich";
@@ -86,11 +85,11 @@
       enable = config.archerd.immich.public-proxy.enable;
       # TODO: remove after upgrading to NixOS 26.11
       package = pkgs-unstable.immich-public-proxy;
-      immichUrl = "http://${config.services.immich.host}:${builtins.toString config.services.immich.port}";
+      immichUrl = "http://${config.services.immich.host}:${toString config.services.immich.port}";
       publicBaseUrl = "https://${config.archerd.proxy.virtualHosts."Immich Photo Sharing".host.url}";
       settings.ipp = {
         singleImageGallery = true;
-        uploadUrl = "https://" + config.archerd.proxy.virtualHosts."Immich Photo Upload".host.url;
+        # uploadUrl = "https://" + config.archerd.proxy.virtualHosts."Immich Photo Upload".host.url;
       };
       upload = {
         enable = true;

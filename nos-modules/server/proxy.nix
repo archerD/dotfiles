@@ -82,17 +82,17 @@ in { # This is a reverse proxy, but meh.
               description = "Where to send the request to (leave null to let some other module configure this). (read the resulting url at the url attribute of this option)";
               type = lib.types.nullOr matcher_type;
               apply = p: (if p == null then null else add_url_attr p);
-            };
+          };
           abbr = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             description = "Abbreviation for homepage dashboard stuff";
             default = null;
           };
-          # extraConfig = lib.mkOption {
-          #   type = lib.types.lines;
-          #   default = "";
-          #   description = "additional things to be added to the caddy config...";
-          # };
+          extraConfig = lib.mkOption {
+            type = lib.types.nullOr lib.types.lines;
+            default = "";
+            description = "additional things to be added to the caddy config...";
+          };
         };
       });
     };
@@ -105,8 +105,9 @@ in { # This is a reverse proxy, but meh.
     services.ddclient = {
       enable = config.archerd.proxy.public_ip;
       protocol = "porkbun";
-      domains = lib.map extract_url (lib.filter (matcher: matcher ? pub_subdomain)
-          (lib.attrsets.mapAttrsToList (_n: vhost: vhost.host) config.archerd.proxy.virtualHosts));
+      # using the wild card base domain instead of mapping specific domains
+      domains = ["*.${pubDomain}"] /* ++ lib.map extract_url (lib.filter (matcher: matcher ? pub_subdomain)
+          (lib.attrsets.mapAttrsToList (_n: vhost: vhost.host) config.archerd.proxy.virtualHosts)) */;
       extraConfig = ''
         apikey_env=PORKBUN_API_KEY
         secretapikey_env=PORKBUN_API_SECRET_KEY
@@ -150,6 +151,7 @@ in { # This is a reverse proxy, but meh.
           extraConfig = lib.concatLines
             (
               (lib.optional (vhost.host ? porkbun && vhost.host.porkbun) "import porkbun") ++
+              (lib.optional (vhost.extraConfig != null) vhost.extraConfig) ++
               (lib.optional (vhost.proxy_to != null) "reverse_proxy ${vhost.proxy_to.url}")
             );
         })
