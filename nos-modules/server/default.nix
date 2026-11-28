@@ -10,6 +10,7 @@
     ./ai.nix
     ./binary-cache.nix
     ./monitoring.nix
+    ./no.nix
   ];
 
   options = {

@@ -46,6 +46,7 @@
     services.homepage-dashboard = lib.mkIf (config.archerd.homepage-server == "homepage") {
       enable = true;
 
+      package = pkgs-unstable.homepage-dashboard; # TODO: remove at 26.11 (upped for customapi info widget)
 
       openFirewall = false;
       environmentFiles = [];
@@ -266,6 +267,19 @@
             expanded = true;
             network = true;
             uptime = true;
+          };
+        }
+        {
+          customapi = {
+            url = "https://${config.archerd.proxy.virtualHosts.naas.host.url}/";
+            icon = "mdi-cancel";
+            refreshInterval = 1000*60*10; # 10 min in milliseconds
+            mappings = [
+              {
+                field = "reason";
+                label = "";
+              }
+            ];
           };
         }
         {
