@@ -89,7 +89,9 @@
       publicBaseUrl = "https://${config.archerd.proxy.virtualHosts."Immich Photo Sharing".host.url}";
       settings.ipp = {
         singleImageGallery = true;
+        # only needed if the url is different
         # uploadUrl = "https://" + config.archerd.proxy.virtualHosts."Immich Photo Upload".host.url;
+        upload.maxFileSize = 1024; # megabytes (total 1GB)
       };
       upload = {
         enable = true;

@@ -1,4 +1,4 @@
-{lib, config, ...}:
+{lib, config, inputs, ...}:
 {
   imports = [
     ./proxy.nix
@@ -46,7 +46,8 @@
 
   config = {
     archerd.homepage-server = "homepage";
-    # archerd.homepage-custom-image = true;
+    # archerd.homepage-custom-image = config.stylix.image;
+    archerd.homepage-custom-image = "${inputs.self}/images/nixos-dark-tiling.png";
     archerd.ai.enable = true;
     archerd.proxy.enable = true;
     archerd.proxy.public_ip = true;

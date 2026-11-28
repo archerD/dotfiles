@@ -1,11 +1,15 @@
-{ config, inputs, pkgs, lib, ...}:
+{ config, pkgs-unstable, lib, ...}:
 {
   options = {
     archerd.homepage-server = lib.mkOption {
       default = "homepage";
       type = lib.types.enum [ "homepage" "dashy" "homer" ];
     };
-    archerd.homepage-custom-image = lib.mkEnableOption "using custom image for homepage dashboard.  This does require a lot of recompilation.";
+    archerd.homepage-custom-image = lib.mkOption {
+      description = "Path to custom image for homepage dashboard.";
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+    };
   };
 
   config = {
@@ -30,53 +34,27 @@
 
     archerd.proxy.virtualHosts."Homepage Dashboard" = lib.mkIf (config.archerd.homepage-server == "homepage") {
       host.ts_subdomain = "lambda1";
-      proxy_to.local_port = config.services.homepage-dashboard.listenPort;
-    };
-    archerd.proxy.virtualHosts."Homepage Internal" = lib.mkIf (config.archerd.homepage-server == "homepage") {
-      host.ts_port = 443;
-      extra_hosts = [
-        { host_port = 80; }
-        { local_port = 443; }
-      ];
+      extraConfig = lib.mkIf (config.archerd.homepage-custom-image != null) ''
+        handle_path /background.png {
+          rewrite ${config.archerd.homepage-custom-image}
+          file_server
+        }
+      '';
       proxy_to.local_port = config.services.homepage-dashboard.listenPort;
     };
 
     services.homepage-dashboard = lib.mkIf (config.archerd.homepage-server == "homepage") {
       enable = true;
 
-      # homepage expects the background to be in /app/public/images...
-      # TODO: this forces homepage to be rebuilt everytime, see if we can optimize this...
-      package = lib.mkIf config.archerd.homepage-custom-image (pkgs.homepage-dashboard.overrideAttrs (_: {
-        postInstall = ''
-        mkdir -p $out/share/homepage/public/images
-        cp -r --no-preserve=mode ${inputs.self}/images/. $out/share/homepage/public/images
-        cp -r --no-preserve=mode ${config.stylix.image} $out/share/homepage/public/stylix.png
-        '';
-      }));
 
       openFirewall = false;
       environmentFiles = [];
-      allowedHosts = let 
-        remove_port = url: lib.elemAt (lib.splitString ":" url) 0;
-      in lib.strings.concatStringsSep "," (
-          [
-            config.archerd.proxy.virtualHosts."Homepage Dashboard".host.url
-            (remove_port config.archerd.proxy.virtualHosts."Homepage Internal".host.url)
-          ] ++
-          (lib.map (h: remove_port h.url) config.archerd.proxy.virtualHosts."Homepage Internal".extra_hosts)
-        # [
-        #   "localhost"
-        #   "${config.archerd.server.host}"
-        #   "${config.archerd.server.host}.tail80def.ts.net"
-        # ]
-      );
+      allowedHosts = config.archerd.proxy.virtualHosts."Homepage Dashboard".host.url;
       settings = {
         title = "DEF home";
         description = "Testing description";
         # set image above
-        background = lib.mkIf config.archerd.homepage-custom-image "/images/nixos-dark-tiling.png";
-        # background = "https://raw.githubusercontent.com/archerD/dotfiles/refs/heads/main/images/nixos-dark-tiling.png";
-        # background = "/stylix.png"
+        background = lib.mkIf (config.archerd.homepage-custom-image != null) "https://${config.archerd.proxy.virtualHosts."Homepage Dashboard".host.url}/background.png";
         theme = "dark";
         color = "stone";
         # color = "green";
@@ -252,21 +230,6 @@
       # widgets are at the top
       widgets = [
         {
-          resources = {
-            uptime = true;
-            cpu = true;
-            cputemp = true;
-            memory = true;
-            disk = "/";
-            diskUnits = "bbytes";
-            network = true; # not reporting any data...
-            expanded = true;
-          };
-        }
-        # {
-        #   logo = {};
-        # }
-        {
           datetime = {
             text_size = "2x1";
             locale = "en-SE";
@@ -275,6 +238,34 @@
               timeStyle = "medium";
               # hourCycle = "h24";
             };
+          };
+        }
+        {
+          resources = {
+            cpu = true;
+            cputemp = true;
+            memory = true;
+            diskUnits = "bbytes";
+            expanded = true;
+          };
+        }
+        {
+          resources = {
+            diskUnits = "bbytes";
+            expanded = true;
+            label = "hdd";
+            disk = [
+              "/"
+              "/mnt/hdd"
+            ];
+          };
+        }
+        {
+          resources = {
+            diskUnits = "bbytes";
+            expanded = true;
+            network = true;
+            uptime = true;
           };
         }
         {
@@ -292,6 +283,9 @@
             longitude = -117.304;
           };
         }
+        # {
+        #   logo = {};
+        # }
       ];
       kubernetes = {};
       docker = {};

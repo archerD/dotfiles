@@ -227,7 +227,7 @@
         };
         "archerd@lambda1" = hmConfig {
           archerd.targetGenericLinux = false;
-          archerd.highResolutionScreen = true;
+          archerd.highResolutionScreen = false;
         };
         "archerd@ubuntu-pool" = hmConfig { # lambda2 on tailscale
           archerd.targetGenericLinux = true;
